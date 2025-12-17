@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Calculator Form</title>
+    <!-- Bootstrap CSS for framework styling -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { padding: 20px; background-color: #f8f9fa; }
+        .calculator-header { background-color: #007bff; color: white; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .item-row { margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
+        .total-section { background-color: #e9ecef; padding: 15px; border-radius: 5px; margin-top: 20px; font-weight: bold; }
+        input[readonly] { background-color: #f8f9fa; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="calculator-header">
+            <h2>Project Cost Calculator</h2>
+            <p class="mb-0">Enter quantities to automatically calculate prices and totals</p>
+        </div>
+        
+        <form id="calculatorForm">
+            <!-- Form rows based on tutorial structure -->
+            <div class="row item-row">
+                <div class="col-6">
+                    <label for="qty_item1" class="form-label">1. Web Development Hours</label>
+                    <p class="text-muted small mb-0">Hourly rate: $45.00</p>
+                </div>
+                <div class="col-3">
+                    <input type="number" value="0" min="0" class="form-control qty" id="qty_item1" />
+                </div>
+                <div class="col-3">
+                    <input type="text" readonly class="form-control price" id="price_item1" />
+                </div>
+            </div>
+            
+            <div class="row item-row">
+                <div class="col-6">
+                    <label for="qty_item2" class="form-label">2. Graphic Design Elements</label>
+                    <p class="text-muted small mb-0">Unit price: $25.00</p>
+                </div>
+                <div class="col-3">
+                    <input type="number" value="0" min="0" class="form-control qty" id="qty_item2" />
+                </div>
+                <div class="col-3">
+                    <input type="text" readonly class="form-control price" id="price_item2" />
+                </div>
+            </div>
+            
+            <div class="row item-row">
+                <div class="col-6">
+                    <label for="qty_item3" class="form-label">3. Domain Registration (Years)</label>
+                    <p class="text-muted small mb-0">Annual cost: $15.00</p>
+                </div>
+                <div class="col-3">
+                    <input type="number" value="0" min="0" class="form-control qty" id="qty_item3" />
+                </div>
+                <div class="col-3">
+                    <input type="text" readonly class="form-control price" id="price_item3" />
+                </div>
+            </div>
+            
+            <div class="row item-row">
+                <div class="col-6">
+                    <label for="qty_item4" class="form-label">4. Hosting Months</label>
+                    <p class="text-muted small mb-0">Monthly rate: $12.50</p>
+                </div>
+                <div class="col-3">
+                    <input type="number" value="0" min="0" class="form-control qty" id="qty_item4" />
+                </div>
+                <div class="col-3">
+                    <input type="text" readonly class="form-control price" id="price_item4" />
+                </div>
+            </div>
+            
+            <!-- Total Section -->
+            <div class="total-section">
+                <div class="row">
+                    <div class="col-9 text-end">
+                        <strong>Total Project Cost:</strong>
+                    </div>
+                    <div class="col-3">
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="text" readonly class="form-control" id="total_value" value="0.00" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Additional Project Variables Section -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <h5>Project Variables</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="tax_rate" class="form-label">Tax Rate (%)</label>
+                            <input type="number" value="10" min="0" max="50" step="0.1" class="form-control variable" id="tax_rate" />
+                        </div>
+                        <div class="col-md-6">
+                            <label for="discount" class="form-label">Discount Amount ($)</label>
+                            <input type="number" value="0" min="0" class="form-control variable" id="discount" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Final Total with Tax and Discount -->
+            <div class="total-section mt-3" style="background-color: #d4edda;">
+                <div class="row">
+                    <div class="col-9 text-end">
+                        <strong>Final Amount (with tax & discount):</strong>
+                    </div>
+                    <div class="col-3">
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="text" readonly class="form-control" id="final_total" value="0.00" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+        
+        <div class="mt-4">
+            <button class="btn btn-secondary" id="resetBtn">Reset Form</button>
+            <button class="btn btn-primary" id="printBtn">Print Estimate</button>
+        </div>
+    </div>
+
+    <!-- jQuery and Bootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+    // Unit prices - Easy to modify for different projects
+    let unit_price = {
+        item1: 45.00,    // Web Development
+        item2: 25.00,    // Graphic Design
+        item3: 15.00,    // Domain Registration
+        item4: 12.50     // Hosting
+    };
+    
+    // Object to store calculated item prices
+    let item_price = {};
+    
+    // Main calculation function based on tutorial logic
+    function calculateTotal() {
+        // Calculate price for each item (quantity × unit price)
+        item_price.item1 = ($("#qty_item1").val() * unit_price.item1);
+        $("#price_item1").val(item_price.item1.toFixed(2));
+        
+        item_price.item2 = ($("#qty_item2").val() * unit_price.item2);
+        $("#price_item2").val(item_price.item2.toFixed(2));
+        
+        item_price.item3 = ($("#qty_item3").val() * unit_price.item3);
+        $("#price_item3").val(item_price.item3.toFixed(2));
+        
+        item_price.item4 = ($("#qty_item4").val() * unit_price.item4);
+        $("#price_item4").val(item_price.item4.toFixed(2));
+        
+        // Calculate subtotal (sum of all item prices)
+        let subtotal = item_price.item1 + item_price.item2 + 
+                      item_price.item3 + item_price.item4;
+        $("#total_value").val(subtotal.toFixed(2));
+        
+        // Get project variables
+        let taxRate = $("#tax_rate").val() || 0;
+        let discount = $("#discount").val() || 0;
+        
+        // Calculate final total with tax and discount
+        let taxAmount = subtotal * (taxRate / 100);
+        let finalTotal = subtotal + taxAmount - discount;
+        
+        // Ensure final total doesn't go below zero
+        finalTotal = finalTotal < 0 ? 0 : finalTotal;
+        $("#final_total").val(finalTotal.toFixed(2));
+    }
+    
+    // Event handling as shown in tutorial
+    $(function() {
+        // Run calculation when quantity or variable fields change
+        $(".qty, .variable").on("change keyup", calculateTotal);
+        
+        // Initialize calculation on page load
+        calculateTotal();
+        
+        // Reset button functionality
+        $("#resetBtn").on("click", function() {
+            $(".qty").val(0);
+            $("#tax_rate").val(10);
+            $("#discount").val(0);
+            calculateTotal();
+        });
+        
+        // Print button functionality
+        $("#printBtn").on("click", function() {
+            window.print();
+        });
+    });
+    </script>
+</body>
+</html>
